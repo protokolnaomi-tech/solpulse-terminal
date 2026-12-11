@@ -5,7 +5,8 @@
 // With COINGECKO_API_KEY set we use the pro host + category filter (Analyst).
 // Every fetch reports its source ("live" | "fixture") so the UI banner and
 // the API response stay honest about which mode actually served the data.
-// 15s in-memory cache, 429-aware.
+// 45s in-memory cache (matches CoinGecko's documented 45s refresh interval for
+// /coins/markets), 429-aware.
 
 import { readFileSync } from "fs";
 import { join } from "path";
@@ -33,7 +34,7 @@ export interface TrendingPool {
   base_token_id: string;
 }
 
-const CACHE_TTL_MS = 15_000;
+const CACHE_TTL_MS = 45_000;
 const cache = new Map<string, { at: number; value: unknown }>();
 
 function cached<T>(key: string, loader: () => Promise<T>): Promise<T> {

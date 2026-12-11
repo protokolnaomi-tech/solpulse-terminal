@@ -1,5 +1,4 @@
-CoinGecko live API terpakai (public endpoint, tanpa key) | https://api.coingecko.com/api/v3/onchain/networks/solana/trending_pools?page=1
-Dukungan CoinGecko Analyst API (pro host + WebSocket) aktif saat COINGECKO_API_KEY terisi | src/lib/coingecko.ts
-Skor LAVS v1 deterministik, formula terbuka, 6/6 test vector green | tests/riskEngine.test.ts
+Data pasar CoinGecko live (public endpoint, tanpa key) direkam sebagai sampel di repo | fixtures/coingecko-public-sample-pools.json
+Skor LAVS v1 deterministik, formula terbuka, test vector green | tests/riskEngine.test.ts
 Aplikasi dapat dijalankan dari nol dengan satu perintah deterministik | README.md
 Unit test kalkulasi skor risiko LAVS lulus tanpa error | tests/riskEngine.test.ts

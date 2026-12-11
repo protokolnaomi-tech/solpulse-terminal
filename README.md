@@ -6,14 +6,14 @@ SolPulse Terminal is a liquidity-risk terminal for the Solana ecosystem, built f
 Traders often swap on spot price alone, ignoring pool liquidity vs 24h volume (turnover risk),
 which causes high slippage and sudden drawdowns. Trade theses usually live off-chain and can be
 edited after the fact. SolPulse fixes both: it scores every Solana token with a deterministic
-**Liquidity-Adjusted Volatility Score (LAVS, 0–100)** from CoinGecko Analyst API data, and it
+**Liquidity-Adjusted Volatility Score (LAVS, 0–100)** from CoinGecko market and pool data, and it
 records the SHA-256 of each trade thesis on Solana via the **Memo program**, so every
 recommendation has a publicly verifiable transaction signature.
 
 ## Quickstart (1 command reproduce)
 
 ```bash
-git clone https://github.com/buanakeling12/solpulse-terminal && cd solpulse-terminal
+git clone https://github.com/protokolnaomi-tech/solpulse-terminal && cd solpulse-terminal
 cp .env.example .env
 npm ci && npm test && npm run build && npm start
 ```
@@ -40,15 +40,19 @@ A redacted live public-API sample is saved at
 ## How CoinGecko API is Used
 
 Data provided by CoinGecko. Four Analyst API surfaces, all through `src/lib/coingecko.ts`
-with a 15-second in-memory cache and 429-aware error handling:
+with a 45-second in-memory cache (matching CoinGecko's documented 45s refresh
+interval for `/coins/markets`) and 429-aware error handling:
 
 - `GET /api/v3/coins/markets` — price, market cap, 24h volume, 1h/24h change for
   Solana-ecosystem tokens (`vs_currency=usd`, `order=volume_desc`, `per_page=25`).
 - `GET /api/v3/coins/{id}/ohlc` — intraday high-low spread feeding the LAVS volatility leg.
 - `GET /api/v3/onchain/networks/solana/trending_pools` — DEX pool liquidity
   (`reserve_in_usd`, `volume_usd.h24`) feeding the LAVS turnover leg.
-- CoinGecko Analyst WebSocket — sub-minute price streaming on the dashboard
-  (header `x-cg-pro-api-key`; REST polling is the fallback when WS is unavailable).
+- CoinGecko Analyst WebSocket — sub-minute price streaming, consumed **server-side only**
+  (the browser cannot set the `x-cg-pro-api-key` header on a WebSocket handshake, and
+  putting the key in a query string would leak it into logs; the key stays server-side
+  without `NEXT_PUBLIC_`). When no key is configured, the dashboard falls back to REST
+  polling at the 45-second source refresh interval.
 
 LAVS formula v1 (`src/lib/riskEngine.ts`, deterministic, unit-tested — same formula
 as the audit lane's independent reference implementation):
@@ -89,6 +93,27 @@ src/lib/riskEngine.ts           — deterministic LAVS + slippage estimator
 src/lib/solana.ts               — Solana RPC + Memo instruction builder
 tests/riskEngine.test.ts        — deterministic unit tests (vitest)
 ```
+
+## Limitations (read this before judging the claims)
+
+- **Public CoinGecko access is partial.** Without an API key the server uses
+  `api.coingecko.com`. The onchain trending-pools endpoint is not consistently
+  available on the public host — it returns HTTP 401 ("Requests without API key
+  are not allowed for this endpoint") or HTTP 429 depending on load. A redacted
+  live sample is committed at `fixtures/coingecko-public-sample-pools.json` as
+  evidence of the data shape; the live request itself may fail for a third
+  party without a key. Full, stable access (pagination past page 10, higher
+  rate limits, WebSocket, and the `category` filter) requires a CoinGecko
+  Analyst key from the hackathon's official access form.
+- **Claim scope follows the evidence.** `claims.txt` maps each submission claim
+  to a file in this repository, not to a live endpoint that may rate-limit.
+  The trading-thesis hash, the public demo URL, and the demo video are listed
+  as evidence only once those artefacts exist.
+- **The memo record is a timestamped on-chain record, not a third-party
+  attestation.** The Memo program proves that a specific wallet wrote a
+  specific string at a specific time. The SHA-256 payload alone cannot be
+  recomputed by a verifier without the snapshot; publish the snapshot
+  alongside the hash if you want recomputation.
 
 ## Submission package
 
