@@ -1,0 +1,98 @@
+# SolPulse Terminal — Solana Liquidity Risk & On-Chain Trade Thesis Attestation
+
+SolPulse Terminal is a liquidity-risk terminal for the Solana ecosystem, built for the
+**Long Tail Hackathon (CoinGecko API x Superteam Solana)**, track **Trading & Financial Markets**.
+
+Traders often swap on spot price alone, ignoring pool liquidity vs 24h volume (turnover risk),
+which causes high slippage and sudden drawdowns. Trade theses usually live off-chain and can be
+edited after the fact. SolPulse fixes both: it scores every Solana token with a deterministic
+**Liquidity-Adjusted Volatility Score (LAVS, 0–100)** from CoinGecko Analyst API data, and it
+records the SHA-256 of each trade thesis on Solana via the **Memo program**, so every
+recommendation has a publicly verifiable transaction signature.
+
+## Quickstart (1 command reproduce)
+
+```bash
+git clone https://github.com/buanakeling12/solpulse-terminal && cd solpulse-terminal
+cp .env.example .env
+npm ci && npm test && npm run build && npm start
+```
+
+Open http://localhost:3000. The server is live-first and honest about its mode:
+
+- `MODE: LIVE_PUBLIC_API` (default, no key needed) — `api.coingecko.com` public
+  endpoints. Verified live: markets, OHLC, and trending pools all return HTTP 200
+  without a key. Two limits: the public endpoint ignores the `category` filter
+  (so public mode uses a curated Solana `ids` list) and trending pools is flaky
+  (intermittent 401) — any failed live call falls back to the fixture below.
+- `MODE: LIVE_ANALYST_API` — set `COINGECKO_API_KEY` in `.env` to switch to the
+  pro host (`pro-api.coingecko.com`), the `category=solana-ecosystem` filter,
+  trending-pools pagination past page 10, looser rate limits, and WebSocket.
+  The Analyst key is claimed through the hackathon's official Tally form — it is
+  an upgrade path, and a separate listing gate, not a build blocker.
+- `MODE: FIXTURE_REPLAY` — when a live call fails, the server replays the
+  validated sample in `fixtures/coingecko-solana-sample.json` and says so in the
+  banner. `npm test` never needs a network or a key.
+
+A redacted live public-API sample is saved at
+`fixtures/coingecko-public-sample-{markets,pools,ohlc}.json` as evidence.
+
+## How CoinGecko API is Used
+
+Data provided by CoinGecko. Four Analyst API surfaces, all through `src/lib/coingecko.ts`
+with a 15-second in-memory cache and 429-aware error handling:
+
+- `GET /api/v3/coins/markets` — price, market cap, 24h volume, 1h/24h change for
+  Solana-ecosystem tokens (`vs_currency=usd`, `order=volume_desc`, `per_page=25`).
+- `GET /api/v3/coins/{id}/ohlc` — intraday high-low spread feeding the LAVS volatility leg.
+- `GET /api/v3/onchain/networks/solana/trending_pools` — DEX pool liquidity
+  (`reserve_in_usd`, `volume_usd.h24`) feeding the LAVS turnover leg.
+- CoinGecko Analyst WebSocket — sub-minute price streaming on the dashboard
+  (header `x-cg-pro-api-key`; REST polling is the fallback when WS is unavailable).
+
+LAVS formula v1 (`src/lib/riskEngine.ts`, deterministic, unit-tested — same formula
+as the audit lane's independent reference implementation):
+`turnover = volume_usd.h24 / reserve_in_usd`,
+`shock = |price_change_percentage.h24| / 100`,
+`depth_term = 1 - min(1, reserve_in_usd / 100_000)`,
+`LAVS = round(100 * (0.50 * min(1, shock * 3) + 0.30 * min(1, turnover / 10) + 0.20 * depth_term), 2)`.
+The score is computed per POOL from that pool's own 24h volume, reserve, and 24h
+change; a coin inherits the score of its matched trending pool, and shows no score
+when no pool matches instead of an invented number. The version is pinned as
+`LAVS_VERSION = "v1"` in code — if the weights ever change, the version rises so
+historical claims stay checkable.
+
+Worked example (live-verified pool TWO/SOL, 11 Des 2026): reserve $92,575.23,
+volume 24h $3,044,246.27, change +2.155% → turnover 32.88 → turnover term 1.0;
+shock 0.0216 → shock term 0.065; depth term 0.074 → LAVS = 34.72.
+
+## How Solana is Used
+
+- **Portfolio overlay** (`src/app/api/portfolio/route.ts`): reads real SPL token balances
+  via Solana RPC `getParsedTokenAccountsByOwner` and maps exposure shares.
+- **Thesis attestation** (`src/app/api/attest/route.ts`): the SHA-256 of a trade thesis is
+  written with the Solana Memo Program (`MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`).
+  The server builds an **unsigned** transaction (base64) — the user signs it with their own
+  wallet, so no keypair ever lives on the server. The resulting `tx_signature` is verifiable
+  on Solscan / Solana Explorer. Devnet by default (`NEXT_PUBLIC_SOLANA_CLUSTER=devnet`),
+  Mainnet-beta for production.
+
+## Architecture
+
+```
+Next.js 14 (App Router, TypeScript) + Tailwind CSS — one process
+src/app/api/market/route.ts     — CoinGecko REST aggregator + LAVS calculator
+src/app/api/portfolio/route.ts  — Solana RPC SPL balances + risk exposure
+src/app/api/attest/route.ts     — Solana Memo attestation transaction builder
+src/lib/coingecko.ts            — CoinGecko REST client + rate-limit handler
+src/lib/riskEngine.ts           — deterministic LAVS + slippage estimator
+src/lib/solana.ts               — Solana RPC + Memo instruction builder
+tests/riskEngine.test.ts        — deterministic unit tests (vitest)
+```
+
+## Submission package
+
+- `claims.txt` maps every submission claim to its evidence (`claim | proof`), verified by
+  `audit_submission.sh` before submit.
+- `fixtures/coingecko-solana-sample.json` is the validated offline replay fixture.
+- `package-lock.json` is committed for a deterministic install.
