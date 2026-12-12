@@ -94,6 +94,21 @@ src/lib/solana.ts               — Solana RPC + Memo instruction builder
 tests/riskEngine.test.ts        — deterministic unit tests (vitest)
 ```
 
+## Live demo
+
+The demo is running and reachable over the public internet:
+
+- Demo URL: https://artists-metallica-map-vendor.trycloudflare.com/
+- Demo video: `docs/solpulse-demo.mp4` (30 s, screen recording of the live demo, includes the loaded on-chain portfolio overlay)
+
+What the demo shows, in order: the live market table (CoinGecko public API, no
+key), the pool-level LAVS table with live scores, and the on-chain portfolio
+overlay for a devnet wallet.
+
+Notes on the demo URL: it is served from a temporary tunnel, so it stays
+available only while the demo host is running. A permanent URL is the last
+open item before submission (see Limitations).
+
 ## Limitations (read this before judging the claims)
 
 - **Public CoinGecko access is partial.** Without an API key the server uses
@@ -109,6 +124,9 @@ tests/riskEngine.test.ts        — deterministic unit tests (vitest)
   to a file in this repository, not to a live endpoint that may rate-limit.
   The trading-thesis hash, the public demo URL, and the demo video are listed
   as evidence only once those artefacts exist.
+- **The demo URL is served from a temporary tunnel.** It works today and the
+  screen recording in `docs/solpulse-demo.mp4` is the durable evidence; the
+  URL itself stops resolving when the demo host is stopped.
 - **The memo record is a timestamped on-chain record, not a third-party
   attestation.** The Memo program proves that a specific wallet wrote a
   specific string at a specific time. The SHA-256 payload alone cannot be
