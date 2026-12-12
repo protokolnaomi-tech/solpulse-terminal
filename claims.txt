@@ -2,3 +2,5 @@ Data pasar CoinGecko live (public endpoint, tanpa key) direkam sebagai sampel di
 Skor LAVS v1 deterministik, formula terbuka, test vector green | tests/riskEngine.test.ts
 Aplikasi dapat dijalankan dari nol dengan satu perintah deterministik | README.md
 Unit test kalkulasi skor risiko LAVS lulus tanpa error | tests/riskEngine.test.ts
+Overlay portfolio membaca SPL token account on-chain mainnet-beta (cluster permanen, bukan devnet yang di-reset) | src/app/api/portfolio/route.ts
+Video demo 23 detik merekam alur live: market table, pool LAVS, overlay portfolio termuat (582 token account, cluster mainnet-beta), dan pembangun attestasi | docs/solpulse-demo.mp4

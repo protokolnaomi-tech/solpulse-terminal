@@ -102,11 +102,18 @@ The demo is running and reachable over the public internet:
 - Demo URL: https://barbie-duration-either-copyrights.trycloudflare.com/
   (quick tunnel re-provisioned 12 Des 2026 ~15:56 WIB; hostname rotates on every re-provision;
   the demo host is supervised by a detached supervisor so the tunnel is restored automatically if it drops)
-- Demo video: `docs/solpulse-demo.mp4` (30 s, screen recording of the live demo, includes the loaded on-chain portfolio overlay)
+- Demo video: `docs/solpulse-demo.mp4` (23 s, screen recording of the live demo:
+  market table, pool-level LAVS table, the loaded on-chain portfolio overlay, and
+  the attestation builder)
 
 What the demo shows, in order: the live market table (CoinGecko public API, no
 key), the pool-level LAVS table with live scores, and the on-chain portfolio
-overlay for a devnet wallet.
+overlay — read from **mainnet-beta** for the wallet
+`2ojv9BAiHUrvsm9gxDe7fJSzbNZSJcxZvf8dqmWGHG8S` (582 SPL token accounts,
+`"cluster": "mainnet-beta"`). Portfolio reads are mainnet-beta on purpose: Solana
+devnet is periodically reset by the Solana Foundation, so a devnet SPL holding
+can disappear between recording a demo and a reviewer opening it. Transaction
+building (the attestation) stays on devnet, so no mainnet SOL is ever involved.
 
 Notes on the demo URL: it is served from a temporary Cloudflare quick tunnel,
 so the hostname changes when the tunnel is re-provisioned and the URL stays
@@ -131,6 +138,12 @@ open item before submission (see Limitations).
 - **The demo URL is served from a temporary tunnel.** It works today and the
   screen recording in `docs/solpulse-demo.mp4` is the durable evidence; the
   URL itself stops resolving when the demo host is stopped.
+- **The portfolio overlay reads mainnet-beta, the attestation builds on devnet.**
+  Two different clusters by design: devnet gets reset by the Solana Foundation,
+  so a devnet token balance shown in a recording can be gone by the time a
+  reviewer looks, while mainnet-beta balances are permanent. Read-only portfolio
+  calls touch no funds; the attestation transaction is unsigned and is built
+  against devnet.
 - **The memo record is a timestamped on-chain record, not a third-party
   attestation.** The Memo program proves that a specific wallet wrote a
   specific string at a specific time. The SHA-256 payload alone cannot be

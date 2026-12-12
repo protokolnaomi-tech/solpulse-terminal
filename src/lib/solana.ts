@@ -24,6 +24,26 @@ export function getConnection(): Connection {
   return new Connection(url, "confirmed");
 }
 
+/**
+ * Connection used ONLY for read-only portfolio reads.
+ *
+ * Devnet is periodically reset by the Solana Foundation, so a devnet SPL
+ * holding can vanish between recording a demo and a reviewer opening it.
+ * Portfolio reads therefore default to mainnet-beta (real, permanent SPL
+ * state), while transaction building (attestation) stays on devnet so no
+ * mainnet SOL is ever involved.
+ */
+export function getPortfolioConnection(): Connection {
+  const url =
+    process.env.NEXT_PUBLIC_SOLANA_PORTFOLIO_RPC_URL ||
+    "https://api.mainnet-beta.solana.com";
+  return new Connection(url, "confirmed");
+}
+
+export function getPortfolioCluster(): string {
+  return process.env.NEXT_PUBLIC_SOLANA_PORTFOLIO_CLUSTER || "mainnet-beta";
+}
+
 export interface SplBalance {
   mint: string;
   amount: string;
@@ -33,7 +53,7 @@ export interface SplBalance {
 
 export async function getSplBalances(wallet: string): Promise<SplBalance[]> {
   const owner = new PublicKey(wallet);
-  const conn = getConnection();
+  const conn = getPortfolioConnection();
   const res = await conn.getParsedTokenAccountsByOwner(owner, {
     programId: TOKEN_PROGRAM_ID,
   });

@@ -20,7 +20,7 @@ export async function GET(req: Request) {
     const total = balances.reduce((sum, b) => sum + (b.uiAmount ?? 0), 0);
     return NextResponse.json({
       wallet,
-      cluster: process.env.NEXT_PUBLIC_SOLANA_CLUSTER || "devnet",
+      cluster: process.env.NEXT_PUBLIC_SOLANA_PORTFOLIO_CLUSTER || "mainnet-beta",
       count: balances.length,
       totalUiAmount: total,
       balances: balances.map((b) => ({

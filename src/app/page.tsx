@@ -14,6 +14,21 @@ interface MarketRow {
   lavs: { score: number; turnover: number } | null;
 }
 
+interface PortfolioResp {
+  wallet?: string;
+  cluster?: string;
+  count?: number;
+  totalUiAmount?: number;
+  balances?: Array<{
+    mint: string;
+    amount: string;
+    decimals: number;
+    uiAmount: number | null;
+    sharePct: number;
+  }>;
+  error?: string;
+}
+
 interface PoolScore {
   name: string;
   reserveUsd: number;
@@ -39,7 +54,7 @@ function lavsColor(score: number): string {
 export default function Home() {
   const [market, setMarket] = useState<MarketResp | null>(null);
   const [wallet, setWallet] = useState("");
-  const [portfolio, setPortfolio] = useState<Record<string, unknown> | null>(null);
+  const [portfolio, setPortfolio] = useState<PortfolioResp | null>(null);
   const [thesis, setThesis] = useState("");
   const [attest, setAttest] = useState<Record<string, unknown> | null>(null);
   const [note, setNote] = useState("");
@@ -174,6 +189,10 @@ export default function Home() {
       </table>
 
       <h2 className="mt-10 text-xl font-semibold">Portfolio risk overlay</h2>
+      <p className="mt-1 text-sm text-slate-400">
+        Reads SPL token accounts for any Solana address on{" "}
+        {portfolio?.cluster ?? "mainnet-beta"} — read-only, no key, no signature.
+      </p>
       <div className="mt-3 flex gap-2">
         <input
           value={wallet}
