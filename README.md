@@ -98,14 +98,15 @@ tests/riskEngine.test.ts        — deterministic unit tests (vitest)
 
 The demo is running and reachable over the public internet:
 
-- Demo URL: https://artists-metallica-map-vendor.trycloudflare.com/
+- Demo URL: https://remote-scanning-vocal-murray.trycloudflare.com/
 - Demo video: `docs/solpulse-demo.mp4` (30 s, screen recording of the live demo, includes the loaded on-chain portfolio overlay)
 
 What the demo shows, in order: the live market table (CoinGecko public API, no
 key), the pool-level LAVS table with live scores, and the on-chain portfolio
 overlay for a devnet wallet.
 
-Notes on the demo URL: it is served from a temporary tunnel, so it stays
+Notes on the demo URL: it is served from a temporary Cloudflare quick tunnel,
+so the hostname changes when the tunnel is re-provisioned and the URL stays
 available only while the demo host is running. A permanent URL is the last
 open item before submission (see Limitations).
 
