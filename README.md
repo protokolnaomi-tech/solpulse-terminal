@@ -56,8 +56,7 @@ interval for `/coins/markets`) and 429-aware error handling:
   without `NEXT_PUBLIC_`). When no key is configured, the dashboard falls back to REST
   polling at the 45-second source refresh interval.
 
-LAVS formula v1 (`src/lib/riskEngine.ts`, deterministic, unit-tested — same formula
-as the audit lane's independent reference implementation):
+LAVS formula v1 (`src/lib/riskEngine.ts`, deterministic, unit-tested):
 `turnover = volume_usd.h24 / reserve_in_usd`,
 `shock = |price_change_percentage.h24| / 100`,
 `depth_term = 1 - min(1, reserve_in_usd / 100_000)`,
@@ -140,7 +139,10 @@ open item before submission (see Limitations).
 
 ## Submission package
 
-- `claims.txt` maps every submission claim to its evidence (`claim | proof`), verified by
-  `audit_submission.sh` before submit.
+- `claims.txt` maps every submission claim to its evidence (`claim | proof`).
+- `audit_submission.sh` verifies that mapping from a clean clone: every evidence path in
+  `claims.txt` resolves, the vitest suite passes, the Next production build succeeds, and
+  the demo video is present. Exit code 0 means SUBMIT-READY on repo evidence, 1 means
+  NOT-READY.
 - `fixtures/coingecko-solana-sample.json` is the validated offline replay fixture.
 - `package-lock.json` is committed for a deterministic install.

@@ -139,7 +139,7 @@ export default function Home() {
 
       <h2 className="mt-10 text-xl font-semibold">Top trending pools — LAVS v1</h2>
       <p className="mt-1 text-sm text-slate-400">
-        Pool-level scores (same formula as the audit reference). A coin with no
+        Pool-level scores (the documented LAVS v1 formula). A coin with no
         matched pool shows — instead of an invented score.
       </p>
       <table className="mt-3 w-full text-sm">
