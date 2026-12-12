@@ -98,7 +98,7 @@ tests/riskEngine.test.ts        — deterministic unit tests (vitest)
 
 The demo is running and reachable over the public internet:
 
-- Demo URL: https://remote-scanning-vocal-murray.trycloudflare.com/
+- Demo URL: https://putting-mba-dim-vote.trycloudflare.com/
 - Demo video: `docs/solpulse-demo.mp4` (30 s, screen recording of the live demo, includes the loaded on-chain portfolio overlay)
 
 What the demo shows, in order: the live market table (CoinGecko public API, no
