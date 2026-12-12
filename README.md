@@ -39,7 +39,9 @@ A redacted live public-API sample is saved at
 
 ## How CoinGecko API is Used
 
-Data provided by CoinGecko. Four Analyst API surfaces, all through `src/lib/coingecko.ts`
+Data provided by CoinGecko. Four CoinGecko API surfaces, all through `src/lib/coingecko.ts`
+(the first three work on the public tier; the WebSocket surface requires an Analyst key, so in
+public mode the dashboard falls back to REST polling)
 with a 45-second in-memory cache (matching CoinGecko's documented 45s refresh
 interval for `/coins/markets`) and 429-aware error handling:
 
