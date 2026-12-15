@@ -99,8 +99,8 @@ tests/riskEngine.test.ts        — deterministic unit tests (vitest)
 
 The demo is running and reachable over the public internet:
 
-- Demo URL: https://barbie-duration-either-copyrights.trycloudflare.com/
-  (quick tunnel re-provisioned 12 Des 2026 ~15:56 WIB; hostname rotates on every re-provision;
+- Demo URL: https://luis-sheriff-deposits-qld.trycloudflare.com/
+  (quick tunnel re-provisioned 15 Des 2026 ~12:06 WIB; hostname rotates on every re-provision;
   the demo host is supervised by a detached supervisor so the tunnel is restored automatically if it drops)
 - Demo video: `docs/solpulse-demo.mp4` (23 s, screen recording of the live demo:
   market table, pool-level LAVS table, the loaded on-chain portfolio overlay, and
